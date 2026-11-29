@@ -51,11 +51,21 @@ cp .env.example .env
 cd web && npm run dev
 ```
 
-Données dérivées :
+Données dérivées (obligatoire au clone ; hors git) :
 
 ```bash
 ./scripts/refresh-data.sh
 ```
+
+`refresh-data.sh` appelle RegPec avec `--skip-existing` (réutilise le HTML dans `data/cache/` et les `data/zones/*.json` déjà présents). Pour une **nouvelle saison** ou une resynchronisation complète, lancer RegPec à la main avant (sans `--skip-existing`) :
+
+```bash
+.venv/bin/python -m peche.reglements sync --force
+.venv/bin/python -m peche.coords extract --build-index
+./scripts/refresh-data.sh   # optionnel : pipeline complet
+```
+
+Une seule zone : `peche.reglements sync --force --zone 21`. Détails : [docs/data.md](docs/data.md).
 
 ## MCP (Cursor, Claude Desktop, agents custom)
 

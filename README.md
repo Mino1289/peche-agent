@@ -57,6 +57,17 @@ Refresh derived data (required for a fresh clone; not tracked in git):
 ./scripts/refresh-data.sh
 ```
 
+`refresh-data.sh` runs RegPec with `--skip-existing` (reuses `data/cache/` HTML and existing `data/zones/*.json`). For a **new fishing season** or a full re-download, refresh RegPec manually first, then run the script again if needed:
+
+```bash
+# Full RegPec rewrite: do not pass --skip-existing (avoids stale HTML in data/cache/)
+.venv/bin/python -m peche.reglements sync --force
+.venv/bin/python -m peche.coords extract --build-index   # locations depend on zones
+./scripts/refresh-data.sh   # optional: full pipeline; copies updated cache into staging
+```
+
+One zone only: `peche.reglements sync --force --zone 21`. See [docs/data.md](docs/data.md).
+
 ## MCP (Cursor, Claude Desktop, custom agents)
 
 Expose Quebec fishing tools to your own agent.
