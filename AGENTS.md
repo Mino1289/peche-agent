@@ -43,9 +43,9 @@ python3 -m peche.reglements sync         # refresh RegPec zones (optional)
 
 ## Data layout
 
-**Committed / stable:** `data/zones/`, `data/spatial/zones_peche.geojson`, `data/guide_poisson/index.json` (after sync), search indexes as documented in README.
+**Not in git:** all of `data/` (run `./scripts/refresh-data.sh` before dev or Docker build). See [docs/data.md](docs/data.md).
 
-**Generated / do not commit:** `data/cache/`, `data/runtime/`, `.env`.
+**Never commit:** `.env`, secrets in `data/cache/`.
 
 **Refresh pipeline:** `./scripts/refresh-data.sh` (see script for steps).
 

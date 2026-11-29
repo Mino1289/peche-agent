@@ -20,10 +20,10 @@ build/
 .vscode/
 .idea/
 
-# Données volumineuses / runtime (montées en volume au runtime)
+# Runtime Docker (le reste de data/ doit exister après refresh-data.sh avant build)
 data/cache/
-data/conversations.db
 data/runtime/
+data/conversations.db
 tests/
 
 # Front (rebuild dans le stage Node)

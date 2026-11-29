@@ -12,6 +12,7 @@ Carte OpenLayers (UI principale) + chat Gemini pour règlements, météo, hydrom
 git clone https://github.com/VOTRE_USER/peche-agent.git
 cd peche-agent
 cp .env.example .env   # optionnel : GEMINI_API_KEY côté serveur
+./scripts/refresh-data.sh   # obligatoire une fois (réseau) ; hors git
 
 docker compose up --build
 ```

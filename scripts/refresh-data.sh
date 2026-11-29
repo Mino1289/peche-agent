@@ -1,34 +1,45 @@
 #!/usr/bin/env bash
-# Régénère les données dérivées (locations, index, hydro, matches, catalogue, zones).
+# Régénère tout data/ dans un répertoire temporaire, puis publie atomiquement vers ./data/
+# En cas d'échec, ./data/ existant est conservé.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PYTHON="${PYTHON:-python3}"
+STAGING="$(mktemp -d /tmp/peche-data-refresh.XXXXXX)"
+DATA_ROOT="${STAGING}/data"
+export DATA_DIR="${DATA_ROOT}"
+PUBLISHED=0
 
-# Artefacts régénérés ci-dessous. En cas d'échec, ils sont restaurés depuis la sauvegarde.
-ARTEFACTS=(data/locations data/hydromet/matches data/search_index.json data/hydromet/stations.json data/hydromet/hydroquebec_points.json)
-BACKUP="$(mktemp -d data/.refresh-backup.XXXXXX)"
-restore_on_error() {
+publish_or_abort() {
   local rc=$?
-  if [ "$rc" -ne 0 ]; then
-    echo "==> Échec (code $rc) : restauration des artefacts précédents…"
-    for p in "${ARTEFACTS[@]}"; do
-      if [ -e "$BACKUP/$p" ]; then rm -rf "$p"; mv "$BACKUP/$p" "$p"; fi
-    done
+  if [ "$rc" -eq 0 ] && [ "$PUBLISHED" -eq 1 ]; then
+    echo "==> Publication vers ./data/…"
+    mkdir -p data
+    rsync -a --delete "${DATA_ROOT}/" ./data/
+    echo "==> Terminé : ./data/ mis à jour."
+  elif [ "$rc" -ne 0 ]; then
+    echo "==> Échec (code $rc) : ./data/ inchangé."
   fi
-  rm -rf "$BACKUP"
+  rm -rf "$STAGING"
+  exit "$rc"
 }
-trap restore_on_error EXIT
+trap publish_or_abort EXIT
 
-echo "==> Suppression des artefacts dérivés (sauvegardés)…"
-for p in "${ARTEFACTS[@]}"; do
-  if [ -e "$p" ]; then mkdir -p "$BACKUP/$(dirname "$p")"; mv "$p" "$BACKUP/$p"; fi
-done
+mkdir -p "$DATA_ROOT"
+
+if [ -d data/cache ]; then
+  echo "==> Pré-charge cache existant (RegPec, LCE, …)…"
+  mkdir -p "${DATA_ROOT}/cache"
+  rsync -a data/cache/ "${DATA_ROOT}/cache/"
+fi
+
+echo "==> Sync règlements RegPec (zones + index)…"
+"$PYTHON" -m peche.reglements sync --skip-existing
 
 echo "==> Extraction coords + index de recherche…"
 "$PYTHON" -m peche.coords extract --build-index
 
-echo "==> Sync stations Vigilance…"
+echo "==> Sync stations Vigilance + Hydro-Québec…"
 "$PYTHON" -m peche.hydromet sync-stations
 
 echo "==> Matching plans ↔ stations…"
@@ -42,6 +53,9 @@ echo "==> Sync villes météo GeoMet (qc-*)…"
 
 echo "==> Sync positions MétéoChicoutimi…"
 "$PYTHON" -m peche.meteochicoutimi sync || echo "    (MétéoChicoutimi ignoré si réseau indisponible)"
+
+echo "==> Sync stations IQBP…"
+"$PYTHON" -m peche.iqbp sync || echo "    (IQBP ignoré si réseau indisponible)"
 
 echo "==> Sync répertoire barrages CEHQ…"
 "$PYTHON" -m peche.barrages sync
@@ -72,6 +86,4 @@ echo "==> Récolte catalogue de couches…"
 echo "==> Pré-charge GetCapabilities (découverte couches)…"
 "$PYTHON" -m peche.catalog warm-caps || echo "    (warm-caps ignoré si réseau indisponible)"
 
-echo "==> Terminé."
-echo "    (Les zones RegPec dans data/zones/ sont conservées ;"
-echo "     lancer 'python3 -m peche.reglements sync' pour les rafraîchir.)"
+PUBLISHED=1

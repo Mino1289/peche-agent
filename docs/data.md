@@ -1,37 +1,38 @@
 # Data layout
 
-## Bundled in git / Docker image (~130 MB)
+`data/` is **not** in git. Generate it before running the app or building Docker images:
 
-| Path | Description |
-|------|-------------|
-| `data/zones/` | RegPec regulations per zone (JSON) |
-| `data/locations/` | Water body locations |
-| `data/hydromet/`, `data/tides/`, `data/barrages/` | Stations and matches |
-| `data/catalog/` | Curated layer catalog + GetCapabilities XML |
-| `data/spatial/` | Fishing zones GeoJSON, plans, LCE/basin indexes |
-| `data/index.json`, `data/search_index.json` | Zone index and search |
+```bash
+./scripts/refresh-data.sh   # réseau requis ; plusieurs minutes
+```
 
-## Generated at runtime (gitignored)
+The script writes everything under `/tmp/peche-data-refresh.*` first, then `rsync`s into `./data/` on success. A failed run leaves your previous `data/` untouched.
 
-| Path | Description |
-|------|-------------|
-| `data/cache/` | OGC proxy cache, sync caches (~large) |
-| `data/runtime/conversations.db` | Chat history (Docker volume `peche-runtime`) |
-
-## Refresh pipeline
+## Docker
 
 ```bash
 ./scripts/refresh-data.sh
+docker compose up --build
 ```
 
-Regenerates locations, hydromet matches, spatial zones, catalog harvest, etc.  
-RegPec zone JSON: `python3 -m peche.reglements sync`
+The image bakes in whatever is in `./data/` at build time (see `.dockerignore`: only `data/cache/` and `data/runtime/` are omitted).
 
-## Docker volumes
+## Layout (after refresh)
 
-`docker-compose.yml` mounts only:
+| Path | Source |
+|------|--------|
+| `data/zones/`, `data/index.json` | `peche.reglements sync` |
+| `data/locations/`, `data/search_index.json` | `peche.coords extract` |
+| `data/hydromet/`, `data/tides/`, `data/barrages/` | hydromet / tides / barrages sync |
+| `data/weather/` | GeoMet + MétéoChicoutimi |
+| `data/iqbp/` | IQBP sync |
+| `data/spatial/` | LCE, bassins, zones pêche, plans, TFS, … |
+| `data/catalog/` | harvest + warm-caps |
+| `data/guide_poisson/` | CKAN guide poisson |
 
-- `peche-runtime` → `/app/data/runtime`
-- `peche-cache` → `/app/data/cache`
+## Runtime only (inside `data/`, not from refresh)
 
-Bundled data inside the image is not overwritten.
+| Path | Description |
+|------|-------------|
+| `data/cache/` | HTML RegPec, sources téléchargées (reused by next refresh if present) |
+| `data/runtime/` | Chat SQLite (Docker volume `peche-runtime`) |

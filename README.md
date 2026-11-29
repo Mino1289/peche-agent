@@ -12,6 +12,7 @@ OpenLayers map (primary UI) + Gemini chat for regulations, weather, hydrometry, 
 git clone https://github.com/YOUR_USER/peche-agent.git
 cd peche-agent
 cp .env.example .env   # optional: GEMINI_API_KEY for server-side LLM
+./scripts/refresh-data.sh   # required once (network); not in git
 
 docker compose up --build
 ```
@@ -50,7 +51,7 @@ cp .env.example .env
 cd web && npm run dev                  # hot reload, proxies /api
 ```
 
-Refresh derived data (optional):
+Refresh derived data (required for a fresh clone; not tracked in git):
 
 ```bash
 ./scripts/refresh-data.sh

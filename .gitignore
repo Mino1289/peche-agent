@@ -6,10 +6,8 @@ __pycache__/
 .pytest_cache/
 .base*/
 
-# Caches locaux
-data/cache/
-data/conversations.db
-data/runtime/
+# Données dérivées (./scripts/refresh-data.sh) — jamais versionnées
+data/
 
 # Front
 web/node_modules/
