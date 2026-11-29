@@ -614,22 +614,20 @@ function etatLegend(def: LayerDef): HTMLElement {
   return box;
 }
 
-/** Météo : ECCC + stations Hydro-Québec (même couleur, sources différentes). */
+/** Météo : ECCC, Hydro-Québec et MétéoChicoutimi (même couleur). */
 function meteoLegend(def: LayerDef): HTMLElement {
   const m = t();
   const box = document.createElement("div");
   box.className = "etat-legend";
   const color = def.color || "#fb7185";
-  for (const label of [m.meteoLegendEccc, m.meteoLegendHq]) {
-    const lab = document.createElement("span");
-    lab.className = "etat-legend-item";
-    const sw = document.createElement("span");
-    sw.className = "swatch";
-    sw.style.background = color;
-    lab.appendChild(sw);
-    lab.appendChild(document.createTextNode(` ${label}`));
-    box.appendChild(lab);
-  }
+  const lab = document.createElement("span");
+  lab.className = "etat-legend-item";
+  const sw = document.createElement("span");
+  sw.className = "swatch";
+  sw.style.background = color;
+  lab.appendChild(sw);
+  lab.appendChild(document.createTextNode(` ${m.meteoLegendSources}`));
+  box.appendChild(lab);
   return box;
 }
 

@@ -232,7 +232,9 @@ def _features_local(
     if layer_id == "vigilance_stations":
         items = [it for it in items if not (isinstance(it, dict) and _is_hq_meteo(it))]
     elif layer_id == "meteo_eccc":
-        items = [*items, *_hq_meteo_cities()]
+        from peche.meteochicoutimi import stations_for_map
+
+        items = [*items, *_hq_meteo_cities(), *stations_for_map()]
 
     features: list[dict] = []
     for item in items:

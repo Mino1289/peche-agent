@@ -12,6 +12,7 @@ from peche.hydromet import fetch_live_stations, get_live_station
 from peche.tides import get_tide_predictions, get_water_level_live
 from peche.tools import _build_station_links
 from peche.cehq import fetch_cehq_history, is_cehq_station_id
+from peche.meteochicoutimi import get_station_live
 from peche.weather import get_weather
 
 router = APIRouter()
@@ -23,6 +24,14 @@ def weather_at(
     lon: float = Query(..., ge=-180, le=180),
 ) -> JSONResponse:
     return JSONResponse(get_weather(lat, lon))
+
+
+@router.get("/api/meteochicoutimi/{station_id}")
+def meteochicoutimi_station(station_id: str) -> JSONResponse:
+    row = get_station_live(station_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Station introuvable")
+    return JSONResponse(row)
 
 
 _LIVE_HYDRO: tuple[float, list[dict]] | None = None

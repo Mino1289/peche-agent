@@ -164,8 +164,7 @@ type Messages = {
   etatAutre: string;
   etatHydroQuebec: string;
   etatIndisponible: string;
-  meteoLegendEccc: string;
-  meteoLegendHq: string;
+  meteoLegendSources: string;
 };
 
 const FR: Messages = {
@@ -337,8 +336,7 @@ const FR: Messages = {
   etatAutre: "Vigilance — sans palier",
   etatHydroQuebec: "Hydro-Québec",
   etatIndisponible: "Hors service / désactivée",
-  meteoLegendEccc: "Météo ECCC (villes GeoMet)",
-  meteoLegendHq: "Hydro-Québec (stations avec mesures météo)",
+  meteoLegendSources: "Météo Canada, Hydro-Québec, MétéoChicoutimi.",
 };
 
 const EN: Messages = {
@@ -510,8 +508,7 @@ const EN: Messages = {
   etatAutre: "Vigilance — no tier",
   etatHydroQuebec: "Hydro-Québec",
   etatIndisponible: "Out of service / inactive",
-  meteoLegendEccc: "Weather ECCC (GeoMet cities)",
-  meteoLegendHq: "Hydro-Québec (stations with weather data)",
+  meteoLegendSources: "Environment Canada, Hydro-Québec, MétéoChicoutimi.",
 };
 
 const GROUP_TITLES_EN: Record<string, string> = {

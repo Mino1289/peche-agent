@@ -12,6 +12,9 @@ type Weather = Record<string, unknown>;
 const isHqStation = (p: Record<string, unknown>) =>
   str(p.station).toUpperCase().startsWith("HQ-");
 
+const isMcStation = (p: Record<string, unknown>) =>
+  str(p.meteochicoutimi_id) !== "" || p.source === "meteochicoutimi";
+
 function hqStationBody(
   p: Record<string, unknown>,
   loaded?: Loaded<Weather>,
@@ -46,6 +49,12 @@ export const weatherKind: FeatureKind<Weather> = {
   },
 
   async load(p) {
+    if (isMcStation(p)) {
+      const sid = str(p.meteochicoutimi_id);
+      return sid
+        ? getJson<Weather>(`/api/meteochicoutimi/${encodeURIComponent(sid)}`)
+        : undefined;
+    }
     if (isHqStation(p)) {
       const sid = str(p.station);
       return sid ? getJson<Weather>(`/api/hydromet/${encodeURIComponent(sid)}`) : undefined;
@@ -59,12 +68,22 @@ export const weatherKind: FeatureKind<Weather> = {
   },
 
   popup(p, loaded) {
+    if (isMcStation(p)) {
+      if (!loaded) return dl([[t().name, str(p.ville)]]);
+      return weatherBody(loaded, { hideEmpty: true });
+    }
     if (isHqStation(p)) return hqStationBody(p, loaded);
     if (!loaded) return dl([[t().name, str(p.ville)]]);
     return weatherBody(loaded, { hideEmpty: true });
   },
 
   detail(body, hit, loaded) {
+    if (isMcStation(hit.props)) {
+      body.innerHTML = loaded
+        ? weatherBody(loaded, { showForecasts: false })
+        : errorHtml(t().weatherUnavailable(0));
+      return;
+    }
     if (isHqStation(hit.props)) {
       body.innerHTML = hqStationBody(hit.props, loaded);
       return;

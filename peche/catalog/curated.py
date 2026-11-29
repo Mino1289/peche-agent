@@ -170,7 +170,10 @@ def curated_layers() -> list[LayerDef]:
             curated=True,
             filter_spec=FilterSpec(kind="local"),
             color="#fb7185",
-            attribution="Environnement et Changement climatique Canada — GeoMet",
+            attribution=(
+                "Environnement et Changement climatique Canada — GeoMet ; "
+                "Hydro-Québec ; MétéoChicoutimi"
+            ),
             extra={"proxy": False},
         ),
         # --- Hydrographie ---

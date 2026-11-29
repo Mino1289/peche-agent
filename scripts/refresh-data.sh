@@ -40,6 +40,9 @@ echo "==> Sync stations marées (SHC / IWLS)…"
 echo "==> Sync villes météo GeoMet (qc-*)…"
 "$PYTHON" -m peche.weather sync || echo "    (météo ignorée si réseau indisponible)"
 
+echo "==> Sync positions MétéoChicoutimi…"
+"$PYTHON" -m peche.meteochicoutimi sync || echo "    (MétéoChicoutimi ignoré si réseau indisponible)"
+
 echo "==> Sync répertoire barrages CEHQ…"
 "$PYTHON" -m peche.barrages sync
 
